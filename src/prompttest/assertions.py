@@ -475,7 +475,7 @@ def _json_has(output: str, value: Any) -> AssertionResult:
     mismatches = [
         key
         for key, expected in value.items()
-        if key in parsed and parsed[key] != expected
+        if key in parsed and not _json_equal(parsed[key], expected)
     ]
     if missing or mismatches:
         parts: list[str] = []
