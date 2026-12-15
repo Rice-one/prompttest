@@ -562,10 +562,10 @@ def _is_yaml(output: str, value: Any) -> AssertionResult:
 def _is_json(output: str, value: Any) -> AssertionResult:
     should_be_json = bool(value)
     try:
-        _parse_json(output)
+        json.loads(_strip_json_candidate(output), parse_constant=_refuse_json_constant)
         is_json = True
         error = ""
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:
         is_json = False
         error = str(exc)
     if should_be_json and not is_json:
