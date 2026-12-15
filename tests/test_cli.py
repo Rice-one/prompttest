@@ -557,6 +557,45 @@ cases:
     assert 'missing required' in report['results'][2]['assertions'][0]['message']
     assert 'not valid JSON' in report['results'][3]['assertions'][0]['message']
 
+
+@pytest.mark.parametrize(
+    ("output", "valid"),
+    [
+        ("NaN", False),
+        ("Infinity", False),
+        ("-Infinity", False),
+        ('{"value": NaN}', False),
+        ("```json\n[Infinity]\n```", False),
+        ('"NaN"', True),
+    ],
+)
+def test_is_json_agrees_with_json_schema_on_nonstandard_constants(tmp_path, capsys, output, valid):
+    path = tmp_path / "prompttest.yaml"
+    path.write_text(
+        f"""prompt: Return one JSON value.
+provider: mock
+cases:
+  - name: check-json
+    response: {json.dumps(output)}
+    expect:
+      - is_json: true
+      - json_schema: {{}}
+""",
+        encoding="utf-8",
+    )
+
+    exit_code = main(["run", str(path), "--reporter", "json"])
+    report = json.loads(capsys.readouterr().out)
+    row, = report["results"]
+    assert row["output"] == output
+    assert row["error"] is None
+    assert [(result["name"], result["passed"]) for result in row["assertions"]] == [
+        ("is_json", valid),
+        ("json_schema", valid),
+    ]
+    assert exit_code == (0 if valid else 1)
+
+
 @pytest.fixture
 def tagged_suite(tmp_path):
     path = tmp_path / "tests.yaml"
