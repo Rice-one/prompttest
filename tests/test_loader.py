@@ -610,8 +610,8 @@ cases:
 """)
     assert load_suite(path).provider.responses == {}
 
-    
-    @pytest.mark.parametrize("value", ["[]", '""', "false", "0"])
+
+@pytest.mark.parametrize("value", ["[]", '""', "false", "0"])
 def test_case_vars_rejects_falsy_non_mappings(tmp_path, value):
     path = _write(tmp_path / "prompttest.yaml", f"""
 prompt: go
