@@ -583,6 +583,34 @@ def test_invalid_utf8_prompt_file_reports_its_path(tmp_path: Path):
     assert isinstance(exc_info.value.__cause__, UnicodeDecodeError)
 
 
+@pytest.mark.parametrize("value", ["[]", "''", "false", "0", "[one]", "'one'", "true", "1"])
+def test_provider_responses_rejects_non_mappings(tmp_path: Path, value: str):
+    path = _write(tmp_path / "prompttest.yaml", f"""
+prompt: go
+provider:
+  responses: {value}
+cases:
+  - name: one
+    expect: []
+""")
+    with pytest.raises(SuiteLoadError, match=r"provider\.responses"):
+        load_suite(path)
+
+
+@pytest.mark.parametrize("responses", ["", "responses: null", "responses: {}"])
+def test_provider_responses_allows_empty_mappings(tmp_path: Path, responses: str):
+    path = _write(tmp_path / "prompttest.yaml", f"""
+prompt: go
+provider:
+  name: mock
+  {responses}
+cases:
+  - name: one
+    expect: []
+""")
+    assert load_suite(path).provider.responses == {}
+
+
 @pytest.mark.parametrize("value", ["[]", '""', "false", "0"])
 def test_case_vars_rejects_falsy_non_mappings(tmp_path, value):
     path = _write(tmp_path / "prompttest.yaml", f"""

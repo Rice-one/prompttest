@@ -202,7 +202,9 @@ def _load_provider(raw: Any, path: Path) -> ProviderConfig:
         raise SuiteLoadError(f"{path}: `provider.name` must be a non-empty string")
 
     responses: dict[str, str] = {}
-    raw_responses = raw.get("responses") or {}
+    raw_responses = raw.get("responses")
+    if raw_responses is None:
+        raw_responses = {}
     if not isinstance(raw_responses, dict):
         raise SuiteLoadError(
             f"{path}: `provider.responses` must be a mapping of case name to output"
