@@ -369,7 +369,7 @@ def test_similar_to_fail_shows_ratio_and_preview():
 def test_similar_to_invalid_input_and_min_ratio():
     _fail('similar_to', 'hello', 'hello', match='similar_to expects a mapping')
     _fail('similar_to', 'hello', {}, match='similar_to expects a mapping')
-    for bad_ratio in (-0.1, 1.1, '0.8', True, None):
+    for bad_ratio in (-0.1, 1.1, 10**400, -(10**400), '0.8', True, None):
         _fail('similar_to', 'hello', {'text': 'hello', 'min_ratio': bad_ratio}, match='min_ratio must be a number between 0 and 1')
 
 
