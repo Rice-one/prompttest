@@ -316,7 +316,7 @@ def _similar_to(output: str, value: Any) -> AssertionResult:
     if (
         isinstance(min_ratio, bool)
         or not isinstance(min_ratio, (int, float))
-        or not (0.0 <= float(min_ratio) <= 1.0)
+        or not (0.0 <= min_ratio <= 1.0)
     ):
         return AssertionResult(
             "similar_to",
